@@ -6,11 +6,11 @@ const pages = [
   ['feedback','Feedback','M3 4h18v13H8l-5 4z M7 8h10 M7 12h7'],
 ];
 export const groups = {
-  sites: [['health','Health'], ['alerts','Alerts'], ['rates','Site attributes']],
+  sites: [['health','Health'], ['alerts','Alerts'], ['rates','Site attributes'], ['twin','Digital Twin']],
   people: [['users','Users'], ['reviews','Requests'], ['mappings','Assignments'], ['assignments','Active access'], ['history','History']],
 };
 const groupFor = id => Object.keys(groups).find(group => groups[group].some(([view]) => view === id)) || id;
-const panelFor = id => ['reviews','mappings','assignments','history'].includes(id) ? 'site-access' : ({health:'site-health',alerts:'alert-monitoring',rates:'site-rates',users:'people-users'})[id];
+const panelFor = id => ['reviews','mappings','assignments','history'].includes(id) ? 'site-access' : ({health:'site-health',alerts:'alert-monitoring',rates:'site-rates',twin:'digital-twin',users:'people-users'})[id];
 
 export function mountAdminShell(onNavigate) {
   const sidebar=document.getElementById('admin-sidebar'), menu=document.getElementById('admin-menu');
