@@ -68,7 +68,7 @@
     @media (max-width:640px){ .hide-sm { display:none; } .pf { grid-template-columns:1fr; } }
   </style>
   <link rel="stylesheet" href="./site-access.css?v=20260915-review-hints-1" />
-  <link rel="stylesheet" href="./admin.css?v=20261124-people-1" />
+  <link rel="stylesheet" href="./admin.css?v=20261204-1" />
   <link rel="stylesheet" href="./alert-monitoring.css?v=20261105-1" />
   <link rel="stylesheet" href="./health-models.css?v=20261105-1" />
   <link rel="stylesheet" href="./pilot.css?v=20261105-outreach-1" />
@@ -106,6 +106,7 @@
       <section id="site-access" data-admin-section="access" hidden></section>
       <section id="site-health" data-admin-section="health" class="admin-page" hidden></section>
       <section id="alert-monitoring" data-admin-section="alerts" class="admin-page" hidden></section>
+      <section id="digital-twin" data-admin-section="twin" class="admin-page" hidden></section>
       <section id="site-rates" data-admin-section="rates" class="admin-page" hidden></section>
       <section data-admin-section="overview" class="admin-page" hidden>
       <div id="overview-content"></div>
@@ -140,8 +141,9 @@
     import { mountSiteAccess } from './site-access.js?v=20261105-1';
     import { mountSiteHealth } from './site-health.js?v=20261126-utility-2';
     import { mountAlertMonitoring } from './alert-monitoring.js?v=20261105-1';
-    import { mountSiteAttributes } from './site-attributes.js?v=20261113-1';
-    import { mountAdminShell } from './admin-shell.js?v=20261113-1';
+    import { mountSiteAttributes } from './site-attributes.js?v=20261204-1';
+    import { mountDigitalTwin } from './digital-twin.js?v=20261204-1';
+    import { mountAdminShell } from './admin-shell.js?v=20261204-1';
     import { mountPilot } from './pilot.js?v=20261105-outreach-1';
     import { mountOverview } from './overview.js?v=20261124-sites-1';
     import { mountPeople } from './people.js?v=20261124-1';
@@ -155,15 +157,16 @@
       storageKey: environment.storageKey, detectSessionInUrl: false,
     }});
     const boundary = createSessionBoundary();
-    let workspace = null, rates = null, health = null, alerts = null, overview = null, people = null, pilot = null, feedbackRefresh = null;
+    let workspace = null, rates = null, twin = null, health = null, alerts = null, overview = null, people = null, pilot = null, feedbackRefresh = null;
     const shell = mountAdminShell(page => {
-      if (workspace?.canLeave?.() === false || rates?.canLeave?.() === false || health?.canLeave?.() === false || pilot?.canLeave?.() === false) return false;
+      if (twin?.canLeave?.() === false || workspace?.canLeave?.() === false || rates?.canLeave?.() === false || health?.canLeave?.() === false || pilot?.canLeave?.() === false) return false;
       const access = ['reviews','mappings','assignments','history'].includes(page);
       if (access) {
         if (typeof workspace?.selectView === 'function') workspace.selectView(page);
         else document.querySelector(`#site-access [data-view="${page}"]`)?.click();
       }
       document.querySelectorAll('[data-admin-section]').forEach(section => section.hidden = section.dataset.adminSection !== (access ? 'access' : page));
+      if (page === 'twin') twin?.show();
       if (page === 'pilot') void pilot?.show();
       if (page === 'alerts') void alerts?.refresh();
       if (page === 'feedback') void feedbackRefresh?.refresh();
@@ -190,7 +193,7 @@
       feedbackRefresh?.destroy(); feedbackRefresh = null;
       DATA = null;
       workspace?.destroy(); workspace = null;
-      rates?.destroy(); rates = null; health?.destroy(); health = null; alerts?.destroy(); alerts = null; shell.reset();
+      twin?.destroy(); twin = null; rates?.destroy(); rates = null; health?.destroy(); health = null; alerts?.destroy(); alerts = null; shell.reset();
       $('site-rates').replaceChildren(); $('site-health').replaceChildren();
       $('site-access').replaceChildren();
       pilot?.destroy(); pilot = null;
@@ -242,6 +245,7 @@
       DATA = d;
       workspace?.destroy();
       workspace = mountSiteAccess($('site-access'), callFn, readiness.data);
+      twin?.destroy(); twin = mountDigitalTwin($('digital-twin'), callFn);
       rates?.destroy(); rates = mountSiteAttributes($('site-rates'), callFn);
       health?.destroy(); health = mountSiteHealth($('site-health'), callFn);
       alerts?.destroy(); alerts = mountAlertMonitoring($('alert-monitoring'), callFn);
