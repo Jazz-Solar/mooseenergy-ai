@@ -6,7 +6,7 @@ import {chromium} from 'playwright';
 import {authStub,fixtureResponse} from './admin-fixtures.mjs';
 const root=resolve('.'),out=resolve('../browser');await mkdir(out,{recursive:true});
 const server=createServer(async(req,res)=>{try{const path=new URL(req.url,'http://local').pathname,file=resolve(root,'.'+(path.endsWith('/')?path+'index.html':path));if(!file.startsWith(root+'/'))throw Error();res.setHeader('content-type',({'.html':'text/html','.js':'text/javascript','.css':'text/css'})[extname(file)]||'text/plain');res.end(await readFile(file));}catch{res.writeHead(404);res.end();}});
-await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch();
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{});
 try{for(const width of [390,1440]){
  const context=await browser.newContext({viewport:{width,height:1000}}),page=await context.newPage(),errors=[],saves=[];let conflict=true;
  page.on('pageerror',e=>errors.push(e.message));await context.route('https://esm.sh/**',r=>r.fulfill({contentType:'text/javascript',body:authStub}));
