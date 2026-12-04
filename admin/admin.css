@@ -237,7 +237,7 @@
 .twin-health{display:inline-block;border:1px solid currentColor;border-radius:6px;padding:3px 8px;font-weight:600;font-size:14px}
 .twin-health.green{color:#91d7a0}.twin-health.yellow,.twin-table .twin-caution{color:#f2c66d}.twin-health.red{color:#ff9f9f}.twin-health.unknown{color:#b5b8c1}
 .twin-details{margin-top:14px}.twin-details summary{cursor:pointer;color:#f2c66d;font-size:14px;padding:8px 0}
-.twin-details[open]{min-width:470px}.twin-inputs{min-width:0;width:100%;table-layout:fixed}
+.twin-inputs{min-width:0;width:100%;table-layout:fixed}
 .twin-inputs caption{text-align:left;padding:12px;font-size:14px}.admin-app .twin-inputs td,.admin-app .twin-inputs th{position:static!important;font-size:12px;padding:10px;overflow-wrap:anywhere;white-space:normal;min-width:0!important}
 .twin-evidence{display:grid;grid-template-columns:1fr 2fr;gap:10px;font-size:12px;overflow-wrap:anywhere}.twin-evidence dd{margin:0}.twin-evidence dt{color:var(--muted,#a1a1aa)}
 .twin-reference{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:360px;overflow:auto;background:#f3f4f6;color:#222;padding:12px;border-radius:6px}
@@ -245,7 +245,7 @@
 @media(max-width:900px){
  .twin-table-scroll{overflow:visible;border:0;background:transparent}.twin-table{display:block;min-width:0}.twin-table>thead{display:none}.twin-table>tbody{display:grid;gap:16px}.twin-table>tbody>tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
  .admin-app .twin-table>tbody>tr>td{display:block;max-width:none;padding:14px 16px}.twin-table>tbody>tr>td::before{content:attr(data-label);display:block;color:var(--muted,#a1a1aa);font-size:14px;margin-bottom:8px}.twin-table>tbody>tr>td:first-child::before{display:none}
- .twin-details[open]{min-width:0}.twin-details .access-table-scroll{overflow:auto}.twin-inputs{min-width:450px}.twin-energy{gap:36px}.twin-equipment-row{grid-template-columns:1fr}
+ .twin-details .access-table-scroll{overflow:auto}.twin-inputs{min-width:450px}.twin-energy{gap:36px}.twin-equipment-row{grid-template-columns:1fr}
 }
 @media(max-width:520px){.attribute-grid{grid-template-columns:1fr}.attribute-dialog{width:calc(100vw - 20px)}}
 .health-dialog .fault-card small{overflow-wrap:anywhere}
@@ -310,4 +310,19 @@
   #users .people-site-row:not([hidden]) { display:block; }
   #users .people-site-row td { display:block; padding:0 10px 14px; min-width:0; max-width:none; }
   .people-site-panel { max-width:none; padding:4px 12px 12px; }
+}
+
+/* Attribute details span the whole site row, including on small screens. */
+.twin-detail-row[hidden]{display:none!important}
+.admin-app .twin-table>tbody>tr>td:last-child{width:auto}
+.twin-table [data-twin-details]{display:block;margin-top:10px}
+.twin-details{min-width:0;margin:0}.twin-details h3{font-size:16px;margin:0 0 16px}
+.admin-app .twin-table>tbody>.twin-detail-row>td{width:auto;max-width:none}
+.admin-app .twin-inputs td,.admin-app .twin-inputs th{font-size:14px;width:auto;max-width:none}
+.twin-evidence{grid-template-columns:minmax(130px,1fr) 3fr;font-size:14px;margin-top:20px}
+@media(max-width:900px){
+ .twin-inputs{display:block;min-width:0;table-layout:auto}.twin-inputs thead{display:none}.twin-inputs tbody{display:block}.twin-inputs tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+ .admin-app .twin-inputs th,.admin-app .twin-inputs td{display:block;width:auto;padding:5px 10px;border:0;background:transparent;text-align:left}
+ .twin-inputs td::before{content:attr(data-label) ': ';color:var(--muted,#a1a1aa)}
+ .twin-evidence{grid-template-columns:1fr 1.5fr}.twin-table>tbody>.twin-detail-row>td::before{display:none}
 }

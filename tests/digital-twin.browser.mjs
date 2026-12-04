@@ -11,7 +11,7 @@ const source={max_dc_power_kw:12,max_ac_power_kw:10,tilt_degrees:25,azimuth_degr
 try{for(const width of [320,390,1440]){
  const context=await browser.newContext({viewport:{width,height:1000}}),page=await context.newPage(),errors=[],saves=[],reads=[];let conflict=true,capacity=12;
  page.on('pageerror',e=>errors.push(e.message));await context.route('https://esm.sh/**',r=>r.fulfill({contentType:'text/javascript',body:authStub}));
- const rows=()=>Array.from({length:52},(_,i)=>({system_id:`e:fixture-${i}`,display_name:i===0?'Community centre':`Solar roof ${i}`,provider:'enphase',address:'12 Example Road',connected:i<25,monitoring:i===1?'stopped':'active',configurationAvailable:true,
+ const rows=()=>Array.from({length:52},(_,i)=>({system_id:`e:fixture-${i}`,display_name:i===0?'Community centre':i===2?'Solar <script>unsafe</script>':`Solar roof ${i}`,provider:'enphase',address:'12 Example Road',connected:i<25,monitoring:i===1?'stopped':'active',configurationAvailable:true,
   health:{status:i===0?'red':i===1?null:'green',reason:i===0?'approved_fault':i===1?'history_unavailable':'recent_completed_days',observedAt:'2026-12-03T12:00:00Z'},
   production:{date:'2026-12-03',timezone:'America/Toronto',actualKwh:i===0?0:i===1?null:90,expectedKwh:i===1?null:100,configurationMatches:i===0?false:true,stale:i===0,sourceRetrievedAt:'2026-12-04T01:00:00Z',calculatedAt:'2026-12-04T01:00:00Z'},
   model:{effectiveValues:{...source,max_dc_power_kw:capacity},defaults:source,overrides:{max_dc_power_kw:capacity},defaultSources:{tilt_degrees:{source:'provider_declared'}}}}));
@@ -34,7 +34,7 @@ try{for(const width of [320,390,1440]){
  if(width<900)await page.getByRole('button',{name:'Menu',exact:true}).click();await page.getByRole('button',{name:'Sites',exact:true}).click();await page.getByRole('tab',{name:'Digital Twin',exact:true}).click();
  const twin=page.locator('#digital-twin');await twin.getByText('1–50 of 52 sites',{exact:true}).waitFor();assert.equal(reads.length,1);assert.equal(await twin.locator('[data-twin-edit]').count(),50);assert.equal(await twin.getByText('Confirmed fault',{exact:true}).count(),1);assert.equal(await twin.getByText('Monitoring stopped',{exact:true}).count(),1);
  assert.match(await twin.locator('tbody>tr').first().textContent(),/0.*Actual kWh.*100.*Expected kWh/);
- await twin.locator('summary').first().click();assert.match(await twin.locator('.twin-inputs').first().textContent(),/Shared override/);await twin.locator('summary').first().click();
+ await twin.locator('[data-twin-details]').first().click();assert.match(await twin.locator('.twin-inputs').first().textContent(),/Shared override/);assert.equal(await twin.locator('script').count(),0);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Expanded details fit viewport');await page.screenshot({path:`${out}/digital-twin-details-${width}.png`,fullPage:false});await twin.locator('[data-twin-details]').first().click();
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Page fits viewport');
  await page.screenshot({path:`${out}/digital-twin-${width}.png`,fullPage:false});
  await twin.getByRole('button',{name:'Next',exact:true}).click();await twin.getByText('51–52 of 52 sites',{exact:true}).waitFor();assert.equal(reads.at(-1).offset,50);await twin.getByRole('button',{name:'Previous',exact:true}).click();await twin.getByText('1–50 of 52 sites',{exact:true}).waitFor();
@@ -45,6 +45,7 @@ try{for(const width of [320,390,1440]){
  assert(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1));await page.screenshot({path:`${out}/digital-twin-editor-${width}.png`,fullPage:false});
  conflict=false;await dialog.getByRole('button',{name:'Save attributes',exact:true}).click();await twin.getByText('Digital twin attributes saved.',{exact:false}).waitFor();assert.equal(saves[0].idempotencyKey,saves[1].idempotencyKey);assert.match(await twin.locator('tbody>tr').first().textContent(),/15 kW DC/);
  const search=async value=>{await twin.getByLabel('Search digital twins',{exact:true}).fill(value);await twin.getByRole('button',{name:'Search / refresh',exact:true}).click();};
+ await twin.getByLabel('Provider',{exact:true}).selectOption('enphase');await search('Community');await twin.getByText('1–1 of 1 sites',{exact:true}).waitFor();assert.equal(reads.at(-1).provider,'enphase');
  await search('no matching site');await twin.getByText('No sites match these filters.').waitFor();assert.equal(await twin.locator('[data-twin-edit]').count(),0);
  await search('error');await twin.getByText('Fixture temporarily unavailable').waitFor();assert.equal(await twin.locator('[data-twin-edit]').count(),0);
  await search('slow');await search('Community');await twin.getByText('1–1 of 1 sites',{exact:true}).waitFor();await page.waitForTimeout(450);assert.equal(await twin.locator('[data-twin-edit]').count(),1,'Older search cannot replace newer data');
