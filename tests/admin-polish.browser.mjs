@@ -6,7 +6,7 @@ import {chromium} from 'playwright';
 import {authStub,fixtureResponse} from './admin-fixtures.mjs';
 const root=resolve(new URL('..',import.meta.url).pathname),artifacts=resolve('../browser');await mkdir(artifacts,{recursive:true});
 const server=createServer(async(req,res)=>{try{const path=new URL(req.url,'http://local').pathname,file=resolve(root,'.'+(path.endsWith('/')?path+'index.html':path));if(!file.startsWith(root+'/'))throw Error();res.setHeader('content-type',({'.html':'text/html','.js':'text/javascript','.css':'text/css'})[extname(file)]||'text/plain');res.end(await readFile(file));}catch{res.writeHead(404);res.end();}});
-await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch();
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE?{executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE}:{});
 try{for(const width of [320,390,1440]){
  const context=await browser.newContext({viewport:{width,height:1000}}),page=await context.newPage(),errors=[],calls=[];
  page.on('pageerror',e=>errors.push(e.message));
@@ -20,9 +20,9 @@ try{for(const width of [320,390,1440]){
  await page.locator('#growth-users').focus();await page.keyboard.press('Home');assert.match(await page.locator('[data-growth=users] output').textContent(),/49 users/);
  await page.screenshot({path:`${artifacts}/overview-${width}.png`,fullPage:true});
  const nav=async name=>{if(width<900)await page.getByRole('button',{name:'Menu',exact:true}).click();await page.locator('#admin-nav').getByRole('button',{name,exact:true}).click();};
- await nav('Sites');assert.equal(await page.getByRole('tab').count(),3);await page.getByRole('tab',{name:'Health',exact:true}).focus();await page.keyboard.press('ArrowRight');assert.equal(await page.getByRole('tab',{name:'Alerts',exact:true}).getAttribute('aria-selected'),'true');
+ await nav('Sites');assert.equal(await page.getByRole('tab').count(),4);await page.getByRole('tab',{name:'Health',exact:true}).focus();await page.keyboard.press('ArrowRight');assert.equal(await page.getByRole('tab',{name:'Alerts',exact:true}).getAttribute('aria-selected'),'true');
  await page.getByRole('region',{name:'Site alerts table',exact:true}).waitFor();await page.screenshot({path:`${artifacts}/sites-alerts-${width}.png`,fullPage:true});
- await page.keyboard.press('End');assert.equal(await page.getByRole('tab',{name:'Site attributes',exact:true}).getAttribute('aria-selected'),'true');await page.getByRole('button',{name:'Edit attributes',exact:true}).waitFor();
+ await page.keyboard.press('End');assert.equal(await page.getByRole('tab',{name:'Digital Twin',exact:true}).getAttribute('aria-selected'),'true');await page.keyboard.press('ArrowLeft');assert.equal(await page.getByRole('tab',{name:'Site attributes',exact:true}).getAttribute('aria-selected'),'true');await page.getByRole('button',{name:'Edit attributes',exact:true}).waitFor();
  await page.getByRole('tab',{name:'Health',exact:true}).click();await page.getByRole('button',{name:'Review health for Community centre',exact:true}).click();
  await page.locator('dialog .model-verdict').waitFor();assert.match(await page.locator('dialog .models-caption').textContent(),/Community centre/);assert.equal(await page.locator('dialog .fault-card').count(),2);
  assert.match(await page.locator('dialog .model-verdict').textContent(),/Models agree/);assert.equal(await page.locator('dialog [data-model-site]').isVisible(),false);

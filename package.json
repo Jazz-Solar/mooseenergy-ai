@@ -6,6 +6,7 @@
     "dev": "python3 -m http.server 4173 --bind 127.0.0.1",
     "preview:production": "node scripts/preview-production.mjs",
     "test": "node --test tests/*.test.mjs",
+    "test:twin:browser": "node tests/digital-twin.browser.mjs",
     "test:health:browser": "node tests/site-health.browser.mjs",
     "test:admin:browser": "node tests/admin-polish.browser.mjs",
     "test:models:browser": "node tests/health-models.browser.mjs",
