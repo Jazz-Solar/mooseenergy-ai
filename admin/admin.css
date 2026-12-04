@@ -321,6 +321,7 @@
 .admin-app .twin-inputs td,.admin-app .twin-inputs th{font-size:14px;width:auto;max-width:none}
 .twin-evidence{grid-template-columns:minmax(130px,1fr) 3fr;font-size:14px;margin-top:20px}
 @media(max-width:900px){
+ .twin-inputs caption{display:block;width:100%;box-sizing:border-box}
  .twin-inputs{display:block;min-width:0;table-layout:auto}.twin-inputs thead{display:none}.twin-inputs tbody{display:block}.twin-inputs tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
  .admin-app .twin-inputs th,.admin-app .twin-inputs td{display:block;width:auto;padding:5px 10px;border:0;background:transparent;text-align:left}
  .twin-inputs td::before{content:attr(data-label) ': ';color:var(--muted,#a1a1aa)}
