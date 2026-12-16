@@ -14,7 +14,7 @@ const server=createServer(async(req,res)=>{
  }catch{res.writeHead(404);res.end();}
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
-const browser=await chromium.launch({headless:true});
+const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE});
 const stub=`export function createClient(){let session=null,cb=()=>{};return {auth:{getSession:async()=>({data:{session}}),onAuthStateChange:fn=>{cb=fn;return {data:{subscription:{unsubscribe(){}}}}},signInWithPassword:async({email})=>{session={user:{id:'admin',email},access_token:'placeholder-admin-session'};cb('SIGNED_IN',session);return {data:{session},error:null}},signOut:async()=>{session=null;cb('SIGNED_OUT',null);return {error:null}}}};}`;
 const at=h=>new Date(Date.now()+h*3600e3).toISOString();
 const site={systemId:'f:ae636650-d4f3-47a1-9bd4-33f07387daa3',systemName:'LDML Community Elders Complex',status:'yellow',issueCount:11,sharedCount:1,privateCount:10,firstObservedAt:at(-123),latestObservedAt:at(-1),summaries:['Inverter down','Production below expected output']};

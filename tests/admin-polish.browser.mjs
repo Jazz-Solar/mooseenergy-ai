@@ -27,8 +27,13 @@ try{for(const width of [320,390,1440]){
  await page.locator('dialog .model-verdict').waitFor();assert.match(await page.locator('dialog .models-caption').textContent(),/Community centre/);assert.equal(await page.locator('dialog .fault-card').count(),2);
  assert.match(await page.locator('dialog .model-verdict').textContent(),/Models agree/);assert.equal(await page.locator('dialog [data-model-site]').isVisible(),false);
  await page.screenshot({path:`${artifacts}/review-${width}.png`,fullPage:true});await page.getByRole('button',{name:'Close health review',exact:true}).click();
- await page.getByRole('button',{name:'Review health for West roof',exact:true}).click();await page.getByText('Digital Twin / GCP comparison is not available for this site.',{exact:true}).waitFor();assert.ok(!calls.some(c=>c.action==='health_model_comparison'&&c.input.systemId==='unsupported-site'));await page.getByRole('button',{name:'Close health review',exact:true}).click();
- await page.locator('[data-show-models]').click();await page.getByRole('heading',{name:'Digital Twin',exact:true}).waitFor();await page.screenshot({path:`${artifacts}/sites-models-${width}.png`,fullPage:true});
+ await page.getByRole('button',{name:'Review health for West roof',exact:true}).click();await page.locator('dialog [data-review-model-slot]').waitFor({state:'attached'});assert.equal(await page.locator('dialog .models-section').count(),0);assert.ok(!calls.some(c=>c.action==='health_model_comparison'&&c.input.systemId==='unsupported-site'));await page.getByRole('button',{name:'Close health review',exact:true}).click();
+ assert.equal(await page.locator('#site-model-comparison').count(),0);
+ await page.locator('[data-health-rows] .gcp-summary').getByText('2 flagged').first().waitFor();
+ assert.equal(calls.filter(c=>c.action==='health_model_overview').length,1);
+ assert.equal(calls.filter(c=>c.action==='health_model_comparison').length,1);
+ await page.getByRole('link',{name:'All sites and models'}).click();
+ await page.locator('[data-admin-tab=twin][aria-selected=true]').waitFor();await page.screenshot({path:`${artifacts}/sites-models-${width}.png`,fullPage:true});
  await nav('People & access');assert.equal(await page.getByRole('tab').count(),5);for(const label of ['Requests','Assignments','Active access','History','Users']){await page.getByRole('tab',{name:label,exact:true}).click();assert.equal(await page.getByRole('tab',{name:label,exact:true}).getAttribute('aria-selected'),'true');}
  await page.screenshot({path:`${artifacts}/people-${width}.png`,fullPage:true});
  await page.evaluate(()=>location.hash='#health');await page.getByRole('heading',{name:'Sites',exact:true}).waitFor();assert.equal(await page.getByRole('tab',{name:'Health',exact:true}).getAttribute('aria-selected'),'true');
