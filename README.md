@@ -55,8 +55,8 @@ functions. Staff sign-in and the intended workflows still need verification for
 each rollout. The mobile staff link checks `admin/portal-contract.json` before
 opening the environment-aware portal.
 
-The admin navigation contains Overview, Sites, People & access, and Feedback.
-Sites uses Health, Alerts, and FIT rates tabs. People & access combines Users,
+The admin navigation contains Overview, Sites, People & access, Pilot and Feedback.
+Sites includes Health, Alerts, Site attributes and Digital Twin. People & access combines Users,
 Requests, Assignments, Active access, and History. Legacy section URLs continue
 to work; the removed Onboarding route returns to Overview.
 
@@ -67,14 +67,23 @@ creation date in UTC; they are not historical active-user or connected-site
 snapshots. Missing dates leave the trend unavailable. Login/feedback counts retain
 their bounded windows.
 
-Digital Twin and both GCP detectors present the same site/day investigation outcome.
-Twin uses site energy below 70% of expected; each GCP detector marks the site when
-any mapped inverter is yellow/red. A no-flag result requires full inverter coverage.
-This compares outcomes, not equivalent percentages or model accuracy. Monitoring
-and per-inverter GCP scores remain separate evidence. Health reviews include the
-same comparison locked to the reviewed site, only for registered GCP sites; the
-selected completed day is always visible and never substituted for incident time.
-Model flags do not change incidents or send notifications.
+Sites → Health shows GCP results beside each site in the review queue.
+Sites → Digital Twin covers every physical site, including sites without an
+open issue. Both tables match the staff-only `health_model_overview` by exact
+system ID. A site outside the registry shows “Not configured”. A configured
+site can have delayed, partial or missing results. Use **GCP coverage** and
+**Search / refresh** to find configured sites, sites with scores or sites with
+no published scores across the entire filtered inventory.
+
+Choose **Review site** to compare Digital Twin, Conformal and XGBoost on one
+completed local day. The table dates for saved production and the latest
+GCP results can differ. The review starts on the site's latest published
+day in the 31-day window, or yesterday when there are no scores. Changing
+the analysis day leaves the incident time unchanged.
+
+Digital Twin flags energy below 70% of expected. Each GCP detector flags
+a site if any mapped inverter is yellow or red. A no-flag result requires
+full coverage. These flags never change incidents or send notifications.
 
 Run `npm run test:admin:browser` for charts, keyboard tabs, legacy URLs, supported
 and unsupported review sites, mobile overflow, and sign-out clearing. Browser

@@ -42,3 +42,34 @@ test('site outcomes compare only complete, mapped results and keep missing or un
   data.twin.availability='unavailable';
   assert.match(comparisonHtml(data),/Daily production evidence unavailable/);
 });
+
+test('model summary distinguishes unconfigured, empty, incomplete, zero inventory and unavailable sites', async () => {
+  const {modelSummary} = await import('../admin/health-models.js');
+  assert.match(modelSummary(),/Not configured/);
+  assert.match(modelSummary({state:'unavailable'}),/Scores unavailable/);
+  assert.match(modelSummary({state:'no_scores',configuredInverters:1}),/No scores/);
+  const data = comparisonFixture();
+  data.source.configuredInverters=0;
+  data.inverters=[];
+  data.source.missingInverters=0;
+  assert.match(comparisonHtml(data),/No mapped inverters/);
+  assert.doesNotMatch(comparisonHtml(data),/All configured inverters scored/);
+  const site = {state:'available',configuredInverters:2,date:'<img>',inverters:[{deviceId:'inv',conformal:{tier:'GREEN'},xgb:{tier:'REVIEW'}}]};
+  assert.match(modelSummary(site),/Unavailable.*Uncertain.*&lt;img&gt;/s);
+  assert.doesNotMatch(modelSummary(site),/No flag/);
+});
+
+test('overview shares one read across tabs, recovers after failure and never caches across sign-ins', async () => {
+  const {createModelOverview} = await import('../admin/health-models.js');
+  let n=0;
+  const call=async () => {
+    if (++n===1) throw Error('cloud offline');
+    return {data:{sites:[{systemId:'same-site',name:String(n)}]}};
+  };
+  const read=createModelOverview(call);
+  await assert.rejects(read(),/cloud offline/);
+  const [a,b]=await Promise.all([read(),read()]);
+  assert.equal(a,b);
+  assert.equal(n,2);
+  assert.equal((await createModelOverview(call)()).get('same-site').name,'3');
+});
