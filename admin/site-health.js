@@ -2,7 +2,7 @@ import { utilityEvidenceHtml, loadUtilityEvidence } from './utility-evidence.js?
 import { mountVendorErrorLog, healthCheckCodes } from './vendor-error-log.js?v=20261116-1';
 import { providerSiteLink, mountConnectedAccounts } from './site-context.js?v=20261009-site-context-1';
 import { escapeHtml as e } from "./site-access.js?v=20260914-fit-rates-1";
-import { mountHealthModels } from './health-models.js?v=20261126-utility-2';
+import { createModelOverview, fillModelCells, mountHealthModels } from './health-models.js?v=20261216-1';
 export const healthState = (status) =>
   ({
     yellow: "Needs review",
@@ -37,7 +37,7 @@ export function healthDuration(start, end = Date.now()) {
   const days = Math.floor(minutes / 1440), hours = Math.floor(minutes % 1440 / 60);
   return [days ? `${days}d` : "", hours ? `${hours}h` : "", !days && minutes % 60 ? `${minutes % 60}m` : ""].filter(Boolean).join(" ");
 }
-export function mountSiteHealth(root, call) {
+export function mountSiteHealth(root, call, overview = createModelOverview(call)) {
   let alive = true,
     generation = 0,
     busy = false,
@@ -53,11 +53,11 @@ export function mountSiteHealth(root, call) {
     incidentNext = null,
     returnFocus = null;
   const keys = new Map();
-  root.innerHTML = `<div class="section-intro"><p>Sites that need your attention</p><a href="#site-model-comparison" data-show-models>Compare models <span aria-hidden="true">↗</span></a></div>
+  root.innerHTML = `<div class="section-intro"><p>Sites that need your attention</p><a href="#sites/twin">All sites and models <span aria-hidden="true">↗</span></a></div>
     <div class="review-cases health-view-switch" role="group" aria-label="Health view"><button type="button" data-health-view="queue" aria-pressed="true">Review queue</button><button type="button" data-health-view="log" aria-pressed="false">Error log</button></div>
     <div data-health-queue><form data-health-filter class="rates-toolbar"><div><label for="health-status">Status</label><select id="health-status"><option value="active">Open issues</option><option value="yellow">Needs review</option><option value="red">Confirmed faults</option><option value="resolved">Recovered</option><option value="dismissed">Dismissed</option></select></div><button>Refresh queue</button></form>
     <p data-health-message role="status" class="access-message"></p><div data-health-rows></div><div class="rates-pager"><button type="button" data-health-prev>Previous</button><span data-health-page></span><button type="button" data-health-next>Next</button></div>
-    <details class="site-model-comparison" id="site-model-comparison"><summary>Digital Twin vs GCP <span>Compare a completed day</span></summary><div data-health-models></div></details></div><section data-vendor-error-log hidden></section>
+    </div><section data-vendor-error-log hidden></section>
     <dialog class="rate-dialog health-dialog" aria-labelledby="health-title"><div class="access-dialog-top"><div><span class="eyebrow">Health review</span><h3 id="health-title">Review site health</h3></div><button type="button" data-health-close aria-label="Close health review">Close</button></div><div data-health-site-link></div><div data-health-issues></div><div data-health-detail></div><div data-review-models></div><div data-health-accounts></div></dialog>`;
   const $ = (s) => root.querySelector(s),
     dialog = $("dialog");
@@ -68,7 +68,7 @@ export function mountSiteHealth(root, call) {
     if(show)errorLog.show(search);
   }
   const reviewRoot = $('[data-review-models]');
-  const models = mountHealthModels($('[data-health-models]'), call);
+  let loadedAt = 0;
   const message = (text) => {
     if (alive) $("[data-health-message]").textContent = text;
   };
@@ -76,8 +76,9 @@ export function mountSiteHealth(root, call) {
     rows = data.items;
     next = data.nextOffset;
     $("[data-health-rows]").innerHTML = rows.length
-      ? `<div class="access-table-scroll" role="region" aria-label="Site health queue" tabindex="0"><table class="access-table"><thead><tr><th>Site</th><th>Status and issues</th><th>Open for</th><th>Latest evidence</th><th></th></tr></thead><tbody>${rows.map((r, index) => `<tr><td><strong>${e(r.systemName)}</strong>${providerSiteLink(r.systemId, r.systemName)}<small>${Number(r.issueCount)} issue${r.issueCount === 1 ? "" : "s"}</small></td><td><strong>${e(healthState(r.status))}</strong><small>${e((r.summaries || []).join(" · "))}</small></td><td>${["yellow", "red"].includes(r.status) ? `<strong data-health-duration="${e(r.firstObservedAt)}">${e(healthDuration(r.firstObservedAt))}</strong><small>Since ${e(date(r.firstObservedAt))}</small>` : "Closed · see issue history"}</td><td>${e(date(r.latestObservedAt))}</td><td><button type="button" data-health-open="${index}" aria-label="Review health for ${e(r.systemName)}">Review site</button><button type="button" data-site-error-log="${index}" aria-label="Error log for ${e(r.systemName)}">Error log</button></td></tr>`).join("")}</tbody></table></div>`
+      ? `<div class="access-table-scroll" role="region" aria-label="Site health queue" tabindex="0"><table class="access-table"><thead><tr><th>Site</th><th>Status and issues</th><th>Open for</th><th>Latest evidence</th><th>GCP models</th><th></th></tr></thead><tbody>${rows.map((r, index) => `<tr><td><strong>${e(r.systemName)}</strong>${providerSiteLink(r.systemId, r.systemName)}<small>${Number(r.issueCount)} issue${r.issueCount === 1 ? "" : "s"}</small></td><td><strong>${e(healthState(r.status))}</strong><small>${e((r.summaries || []).join(" · "))}</small></td><td>${["yellow", "red"].includes(r.status) ? `<strong data-health-duration="${e(r.firstObservedAt)}">${e(healthDuration(r.firstObservedAt))}</strong><small>Since ${e(date(r.firstObservedAt))}</small>` : "Closed · see issue history"}</td><td>${e(date(r.latestObservedAt))}</td><td data-model-for="${e(r.systemId)}"><small>Loading…</small></td><td><button type="button" data-health-open="${index}" aria-label="Review health for ${e(r.systemName)}">Review site</button><button type="button" data-site-error-log="${index}" aria-label="Error log for ${e(r.systemName)}">Error log</button></td></tr>`).join("")}</tbody></table></div>`
       : '<div class="access-empty">No sites match this status.</div>';
+    void fillModelCells($("[data-health-rows]"), overview);
     $("[data-health-page]").textContent = rows.length
       ? `${offset + 1}–${offset + rows.length} of ${data.total} sites`
       : "No sites";
@@ -94,6 +95,7 @@ export function mountSiteHealth(root, call) {
       });
       if (!alive || ticket !== generation) return;
       render(r.data);
+      loadedAt = Date.now();
       message("");
     } catch (err) {
       if (alive && ticket === generation) {
@@ -110,7 +112,8 @@ export function mountSiteHealth(root, call) {
     site = row;
     $("#health-title").textContent = row.systemName;
     reviewModels?.destroy();
-    reviewModels = mountHealthModels(reviewRoot, call, {systemId:row.systemId});
+    dialog.insertBefore(reviewRoot, $('[data-health-accounts]'));
+    reviewModels = mountHealthModels(reviewRoot, call, {systemId:row.systemId, overview, includeUtility:false});
     incidentOffset = 0;
     returnFocus = button;
     $("[data-health-site-link]").innerHTML = providerSiteLink(row.systemId, row.systemName);
@@ -186,6 +189,7 @@ export function mountSiteHealth(root, call) {
     incidents = [];
     connectedAccounts?.destroy();
     connectedAccounts = null;
+    dialog.insertBefore(reviewRoot, $("[data-health-accounts]"));
     $("[data-health-site-link]").replaceChildren();
     dialog.close();
     $("[data-health-issues]").replaceChildren();
@@ -242,8 +246,6 @@ export function mountSiteHealth(root, call) {
   }
   const click = (event) => {
     const b = event.target.closest("button");
-    const showModels = event.target.closest('[data-show-models]');
-    if(showModels){event.preventDefault();viewLog(false);$('#site-model-comparison').open=true;$('#site-model-comparison').scrollIntoView({behavior:'smooth',block:'start'});return;}
     if (!b || busy) return;
     if(b.hasAttribute('data-health-view')){viewLog(b.dataset.healthView==='log');return;}
     if(b.hasAttribute('data-site-error-log')){viewLog(true,rows[Number(b.dataset.siteErrorLog)].systemId);return;}
@@ -295,15 +297,15 @@ export function mountSiteHealth(root, call) {
     if (!alive || document.hidden) return;
     root.querySelectorAll("[data-health-duration]").forEach(el => { el.textContent = healthDuration(el.dataset.healthDuration); });
   }, 60000);
-  void load();
+  if (!root.hidden) void load();
   return {
+    show() { if (!dialog.open && Date.now() - loadedAt > 60000) void load(); },
     canLeave: () => !busy,
     destroy() {
       alive = false;
       clearInterval(timer);
       ++generation;
       keys.clear();
-      models.destroy();
       errorLog.destroy();
       reviewModels?.destroy();
       connectedAccounts?.destroy();

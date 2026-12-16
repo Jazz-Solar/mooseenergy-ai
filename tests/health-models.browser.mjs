@@ -13,23 +13,34 @@ const server = createServer(async (req, res) => {
   try {
     const path = new URL(req.url, 'http://local').pathname;
     if (path === '/fixture') {
-      res.setHeader('content-type', 'text/html'); res.end(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>${baseStyle}</style><link rel="stylesheet" href="/admin/admin.css"><link rel="stylesheet" href="/admin/site-access.css"><link rel="stylesheet" href="/admin/health-models.css"></head><body class="admin-app"><main class="wrap"><section class="admin-page" id="health"></section></main><script type="module">import {mountSiteHealth} from '/admin/site-health.js';window.health=mountSiteHealth(document.querySelector('#health'),window.fixtureCall);</script></body></html>`); return;
+      res.setHeader('content-type', 'text/html'); res.end(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>${baseStyle}</style><link rel="stylesheet" href="/admin/site-access.css"><link rel="stylesheet" href="/admin/admin.css"><link rel="stylesheet" href="/admin/health-models.css"></head><body class="admin-app"><main class="wrap"><section class="admin-page" id="health"></section></main><script type="module">import {mountDigitalTwin} from '/admin/digital-twin.js';window.health=mountDigitalTwin(document.querySelector('#health'),window.fixtureCall);window.health.show();</script></body></html>`); return;
     }
     const file = resolve(root, '.' + path); if (!file.startsWith(root + '/')) throw Error('Invalid path');
     res.setHeader('content-type', { '.js': 'text/javascript', '.css': 'text/css' }[extname(file)] || 'text/plain'); res.end(await readFile(file));
   } catch { res.writeHead(404); res.end(); }
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE });
 try {
   for (const width of [320, 390, 1440]) {
     const context = await browser.newContext({ viewport: { width, height: 1000 } }), page = await context.newPage(), errors = [], calls = [];
     page.on('pageerror', e => errors.push(e.message));
     let fail = false, hold = false, release, queued;
     await page.exposeFunction('fixtureCall', async (endpoint, body) => {
+      if (endpoint === 'utility-connection') return {visible:false};
       assert.equal(endpoint, 'staff-site-access'); calls.push(body);
-      if (body.action === 'health_sites') return { data: { items: [], total: 0, nextOffset: null } };
-      if (body.action === 'health_model_sites') return { data: { sites: [{ systemId: 'site-a', name: 'MIIGWETCH I' }, { systemId: 'site-b', name: 'MIIGWETCH X' }] } };
+      if (body.action === 'digital_twins') return {data:{version:1,rows:[
+        {system_id:'site-a',display_name:'MIIGWETCH I'}, {system_id:'site-b',display_name:'MIIGWETCH X'},
+        {system_id:'site-c',display_name:'MIIGWETCH I'}, {system_id:'site-d',display_name:'Other configured site'}
+      ],total:4,hasMore:false}};
+      if (body.action === 'health_model_overview') {
+        const sites = ['site-a','site-b'].map(id => {
+          const {name,date,source,inverters} = comparisonFixture(id);
+          return {systemId:id,name,date,state:source.state,configuredInverters:2,inverters:inverters.filter(i=>i.xgb)};
+        });
+        sites.push({systemId:'site-d',name:'Other configured site',state:'no_scores',configuredInverters:2,inverters:[]});
+        return {data:{sites}};
+      }
       assert.equal(body.action, 'health_model_comparison');
       if (hold && body.input.systemId === 'site-a') { queued = true; await new Promise(r => release = r); }
       if (fail) throw Error('Source temporarily unavailable');
@@ -38,7 +49,16 @@ try {
       return { data };
     });
     await page.goto(`http://127.0.0.1:${server.address().port}/fixture`);
-    await page.locator('#site-model-comparison > summary').click();
+    const review = id => page.locator('[data-model-for="'+id+'"] [data-model-review]');
+    await review('site-a').waitFor();
+    assert.equal(await review('site-c').count(),0);
+    assert.equal(await review('site-d').count(),1);
+    assert.match(await page.locator('[data-model-for="site-d"]').textContent(),/No scores/);
+    assert.match(await page.locator('[data-model-for="site-a"]').textContent(),/Conformal Unavailable.*XGBoost 1 flagged.*Delayed/s);
+    assert.equal(calls.filter(c=>c.action==='health_model_comparison').length,0);
+    assert.ok(await page.locator('[data-model-for="site-a"] .gcp-summary b').evaluateAll(nodes=>nodes.every(n=>n.getBoundingClientRect().right<=innerWidth)), 'Both model results fit the viewport');
+    await page.screenshot({ path: `${artifacts}/sites-${width}.png` });
+    await review('site-a').click();
     await page.getByRole('heading', { name: 'Digital Twin', exact: true }).waitFor();
     await page.locator('.model-inverters > summary').click();
     assert.match(await page.locator('.models-freshness').textContent(), /Delayed update/);
@@ -58,7 +78,7 @@ try {
     assert.equal(await page.locator('.models-table .model-badge').filter({ hasText: 'Not scored' }).count(), 4);
     await page.locator('.model-inverters > summary').click();
     await page.getByRole('button', { name: 'Latest published day' }).click();
-    await page.waitForFunction(() => document.querySelector('#model-date').value === '2026-10-27');
+    await page.waitForFunction(() => document.querySelector('[data-model-date]').value === '2026-10-27');
     fail = true; await page.getByRole('button', { name: 'Refresh comparison', exact: true }).click();
     await page.getByText('Source temporarily unavailable Use Refresh comparison to retry.', { exact: true }).waitFor();
     assert.equal(await page.locator('.models-table').count(), 0);
@@ -66,12 +86,17 @@ try {
     await page.locator('.models-table').waitFor({state:'attached'});
     hold = true; await page.getByRole('button', { name: 'Refresh comparison', exact: true }).click();
     await page.waitForTimeout(30); assert.ok(queued);
-    await page.getByLabel('Comparison site').selectOption('site-b');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('[data-twin-review]').isVisible(),false);
+    await review('site-b').click();
     await page.waitForFunction(() => document.querySelector('.models-caption')?.textContent.includes('MIIGWETCH X'));
     release(); await page.waitForTimeout(50);
     assert.match(await page.locator('.models-caption').textContent(), /MIIGWETCH X/);
     hold = false;
-    await page.getByLabel('Comparison site').focus(); assert.equal(await page.getByLabel('Comparison site').evaluate(el => el === document.activeElement), true);
+    assert.equal(calls.filter(c=>c.action==='health_model_overview').length,1);
+    assert.ok(calls.every(c=>c.input.systemId!=='site-c'));
+    await page.getByRole('button',{name:'Close model review'}).click();
+    assert.ok(await review('site-b').evaluate(el=>el===document.activeElement));
     await page.evaluate(() => { document.documentElement.style.fontSize = '160%'; });
     assert.equal(await page.locator('body').evaluate(el => el.scrollWidth <= innerWidth), true);
     await page.evaluate(() => window.health.destroy()); assert.equal(await page.locator('#health').textContent(), '');

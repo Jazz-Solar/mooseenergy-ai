@@ -97,7 +97,8 @@
   [data-health-rows] .access-table td:first-child { border-top: 0; font-size: 16px; }
   [data-health-rows] td:nth-child(3)::before { content: 'Open for'; }
   [data-health-rows] td:nth-child(4)::before { content: 'Latest evidence'; }
-  [data-health-rows] td:nth-child(3)::before, [data-health-rows] td:nth-child(4)::before { display: block; color: #a1a1aa; font-size: 11px; margin-bottom: 6px; }
+  [data-health-rows] [data-model-for]::before { content: 'GCP models'; }
+  [data-health-rows] [data-model-for]::before, [data-health-rows] td:nth-child(3)::before, [data-health-rows] td:nth-child(4)::before { display: block; color: #a1a1aa; font-size: 11px; margin-bottom: 6px; }
   [data-health-rows] .access-table td:last-child { position: static; width: auto; border-left: 0; }
   [data-health-rows] .access-table button { width: 100%; }
 }
@@ -191,9 +192,6 @@
 .overview-shortcuts a>span { color:var(--dimmer); font-size:12px; }.overview-shortcuts strong { font-size:14px; font-weight:500; }.overview-shortcuts strong span { float:right; color:#e6b65b; }
 .growth-data summary { font-size:12px; color:var(--dimmer); cursor:pointer; padding:12px 0; }
 .growth-data .access-table-scroll { max-height:300px; }.growth-data .access-table { min-width:0; }.growth-data .access-table th:last-child,.growth-data .access-table td:last-child { position:static; }
-.site-model-comparison { border-top:1px solid var(--line); margin-top:28px; padding-top:4px; }
-.site-model-comparison > summary { cursor:pointer; font-size:15px; font-weight:550; padding:16px 0; }
-.site-model-comparison > summary span { margin-left:12px; font-size:12px; color:var(--dimmer); font-weight:400; }
 .health-dialog { width:min(1000px,calc(100vw - 32px)); padding:26px; background:#16171a; border-color:#484c55; }
 .health-dialog h3 { font-size:22px; letter-spacing:-.4px; }.eyebrow { font-size:11px; color:var(--dimmer); }
 .health-dialog .site-provider-link { font-size:12px; margin:8px 0 22px; }
@@ -209,7 +207,7 @@
 .health-dialog .review-decision { gap:8px; }.review-decision label { margin-top:8px; }.review-decision small { font-size:12px; color:#b9bdc7; }.review-decision button { width:fit-content; min-width:150px; justify-self:end; padding:12px 18px; margin-top:10px; }
 .health-dialog [data-health-detail] > details { margin:20px 0; font-size:12px; color:var(--dim); }.health-dialog summary { cursor:pointer; }
 @media(max-width:1100px) { .admin-app .wrap { padding:28px 24px 48px; }.growth-heading { align-items:start; flex-direction:column; gap:4px; } }
-@media(max-width:700px) { .admin-app .wrap { padding:20px 16px 40px; }.admin-app h1 { font-size:24px; }.overview-intro > span { display:none; }.overview-totals { gap:12px; }.overview-totals article { padding:18px 16px; }.overview-totals strong { font-size:36px; }.growth-charts { grid-template-columns:1fr; gap:14px; }.growth-heading { flex-direction:row; }.growth-card { padding:18px; }.overview-shortcuts { gap:12px; }.overview-shortcuts a { padding:16px; }.admin-tabs { gap:20px; }.health-dialog { padding:18px; width:calc(100vw - 20px); }.review-evidence,.review-decision { padding:14px; }.review-cases button { flex-basis:210px; }.site-model-comparison > summary span { display:block; margin:4px 0 0; } }
+@media(max-width:700px) { .admin-app .wrap { padding:20px 16px 40px; }.admin-app h1 { font-size:24px; }.overview-intro > span { display:none; }.overview-totals { gap:12px; }.overview-totals article { padding:18px 16px; }.overview-totals strong { font-size:36px; }.growth-charts { grid-template-columns:1fr; gap:14px; }.growth-heading { flex-direction:row; }.growth-card { padding:18px; }.overview-shortcuts { gap:12px; }.overview-shortcuts a { padding:16px; }.admin-tabs { gap:20px; }.health-dialog { padding:18px; width:calc(100vw - 20px); }.review-evidence,.review-decision { padding:14px; }.review-cases button { flex-basis:210px; } }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; } }
 .health-dialog .fault-card details { margin:8px 0 0; border:0; padding:0; }
 .health-dialog .fault-card summary { min-height:28px; padding:4px 0; }
@@ -228,7 +226,7 @@
 .attribute-rates{margin-top:28px;border-top:1px solid #e4e7eb;padding-top:18px}
 .attribute-rates>summary,.attribute-dialog summary{cursor:pointer;font-weight:600;padding:8px 0}
 .twin-help{color:var(--muted,#a1a1aa);font-size:14px}
-.twin-table{min-width:1000px;width:100%}
+.twin-table{min-width:1140px;width:100%}
 .admin-app .twin-table td{vertical-align:top;font-size:14px}
 .admin-app .twin-table>thead>tr>th{font-size:14px}
 .admin-app .twin-table>tbody>tr>td:last-child,.admin-app .twin-table>thead>tr>th:last-child{position:static;min-width:180px}

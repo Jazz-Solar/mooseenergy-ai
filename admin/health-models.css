@@ -27,3 +27,14 @@
 .model-inverters { margin-top:18px; }.model-inverters summary,.models-help summary { font-size:12px; min-height:44px; padding:12px 0; cursor:pointer; }.models-help { margin-top:0; }
 .model-card .model-badge { white-space:normal; }.models-caption { font-size:13px; }.models-caption span { font-size:12px; }
 @media(max-width:700px) { .models-section { padding:14px; }.models-columns { grid-template-columns:1fr; }.model-card { display:grid; grid-template-columns:1fr auto; gap:6px 12px; }.model-card h4 { align-self:center; }.model-outcome { font-size:21px; margin:0; }.model-card p,.model-card small { grid-column:1/-1; margin:0; }.model-verdict { flex-direction:column; gap:4px; }.model-energy { gap:16px; }.model-energy>span:last-child { flex-basis:100%; } }
+
+/* Keep the two detector outcomes separate from the site's operational status. */
+.gcp-summary { display:grid; gap:5px; min-width:164px; font-size:12px; }
+.gcp-summary span { display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+.gcp-summary b { font-weight:550; color:#b5b8c3; }
+.gcp-summary .flagged { color:#f2c66d; }
+.gcp-summary .clear { color:#9bc9b4; }
+.gcp-summary small { color:#b5b8c3; line-height:1.5; }
+[data-model-for] > small { display:block; min-width:100px; color:#b5b8c3; }
+.twin-table [data-model-review] { margin-top:10px; }
+[data-twin-review] .models-section { margin:20px 0 0; }
