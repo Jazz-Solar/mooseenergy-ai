@@ -1,0 +1,353 @@
+#oeb {
+  --oe-line: #303035;
+  --oe-muted: #adadb8;
+  line-height: 1.5;
+  color: #fafafa;
+}
+#oeb :is(h2, h3, p, button, input, select) {
+  margin: 0;
+  letter-spacing: normal;
+}
+#oeb h2 {
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.4px;
+}
+#oeb h3 {
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#oeb p,
+#oeb article span,
+#oeb summary,
+#oeb label {
+  color: var(--oe-muted);
+  font-size: 13px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+#oeb header,
+.oe-toolbar,
+#oe-list nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#oeb header {
+  justify-content: space-between;
+  gap: 16px;
+  margin: 10px 0 20px;
+}
+#oeb :is(input, select, button) {
+  width: auto;
+  max-width: 100%;
+  padding: 10px 13px;
+  min-height: 42px;
+  color: #f4f4f5;
+  background: #1b1b1e;
+  border: 1px solid #393940;
+  font-size: 13px;
+  border-radius: 9px;
+  color-scheme: dark;
+}
+#oeb button {
+  cursor: pointer;
+  font-weight: 550;
+}
+#oeb button:hover {
+  border-color: #fbbf24;
+}
+#oeb button.oe-primary {
+  background: #fbbf24;
+  border-color: #fbbf24;
+  color: #161414;
+}
+#oeb :focus-visible {
+  outline: 2px solid #fbbf24;
+  outline-offset: 2px;
+}
+#oeb button:disabled {
+  opacity: 0.56;
+  cursor: wait;
+}
+#oeb article,
+#oeb dialog {
+  background: #141416;
+  border: 1px solid #29292f;
+  border-radius: 15px;
+  padding: 19px;
+  min-width: 0;
+}
+.oe-cards,
+.oe-insights {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.oe-insights {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#oeb .oe-cards h3 {
+  color: #ceced5;
+}
+.oe-cards strong {
+  display: block;
+  font-size: 34px;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+  margin: 7px 0;
+}
+.oe-cards strong small {
+  color: #a4a4ad;
+  font-size: 17px;
+  font-weight: 450;
+  letter-spacing: 0;
+}
+#oeb .oe-cards span,
+#oeb h3 span {
+  font-size: 12px;
+}
+#oeb progress,
+#oeb meter {
+  appearance: none;
+  display: block;
+  height: 6px;
+  width: 100%;
+  border: 0;
+  border-radius: 6px;
+  background: #303034;
+  overflow: hidden;
+  margin: 6px 0;
+}
+#oeb progress::-webkit-progress-bar,
+#oeb meter::-webkit-meter-bar {
+  background: #303034;
+  border: 0;
+}
+#oeb progress::-webkit-progress-value {
+  background: #fbbf24;
+  border-radius: 5px;
+}
+#oeb meter::-webkit-meter-optimum-value {
+  background: #67d5b3;
+  border-radius: 5px;
+}
+#oeb .oe-insights p {
+  margin-top: 9px;
+}
+.oe-stat {
+  font-size: 13px;
+  color: #b9b9c2;
+  margin: 14px 0 10px;
+}
+.oe-stat b {
+  font-size: 19px;
+  color: #fafafa;
+  letter-spacing: -0.25px;
+}
+.oe-track {
+  display: grid;
+  grid-template-columns: 68px 1fr auto;
+  font-size: 12px;
+  align-items: center;
+  gap: 10px;
+  margin: 7px 0;
+  font-variant-numeric: tabular-nums;
+}
+.oe-track span {
+  text-transform: capitalize;
+}
+#oeb .oe-insights button,
+#oeb td button {
+  background: none;
+  border: 0;
+  color: #fbbf24;
+  padding: 7px 0 0;
+}
+#oeb summary {
+  cursor: pointer;
+  display: list-item;
+  color: #d4d4d8;
+}
+.oe-def {
+  padding: 5px 2px 16px;
+}
+#oeb .oe-def p {
+  margin: 10px 0;
+  max-width: 94ch;
+}
+#oe-list nav {
+  gap: 8px 15px;
+  border-bottom: 1px solid var(--oe-line);
+  margin-bottom: 16px;
+}
+#oe-list nav button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 11px 2px;
+  background: transparent;
+  color: #acacb8;
+  border-radius: 0;
+}
+#oe-list nav button[aria-pressed="true"] {
+  color: #fbbf24;
+  border-color: #fbbf24;
+}
+#oe-list .oe-toolbar {
+  justify-content: space-between;
+  margin: 12px 0;
+}
+#oe-list input[type="search"] {
+  flex: 1;
+  max-width: 360px;
+  min-width: min(160px, 100%);
+}
+.oe-table {
+  overflow: auto;
+  max-height: 510px;
+}
+#oeb table {
+  width: 100%;
+  font-size: 13px;
+  white-space: normal;
+  border-collapse: collapse;
+}
+#oeb :is(th, td) {
+  padding: 12px 10px;
+  text-align: left;
+  border-bottom: 1px solid #2a2a31;
+  vertical-align: middle;
+  min-width: 92px;
+  overflow-wrap: anywhere;
+}
+#oeb th {
+  position: sticky;
+  top: 0;
+  color: #bcbcc5;
+  background: #19191d;
+  font-size: 12px;
+}
+#oeb td:last-child {
+  min-width: 65px;
+}
+#oeb td button {
+  padding: 3px 6px;
+}
+#oeb .oe-table .oe-empty {
+  text-align: center;
+  padding: 28px 6px;
+}
+#oeb .oe-count {
+  font-size: 12px;
+  margin-top: 12px;
+}
+#oeb .oe-status {
+  color: #ebc785;
+}
+#oeb .oe-status.good,
+#oeb [role="status"] {
+  color: #67d5b3;
+}
+#oeb dialog {
+  position: fixed;
+  margin: auto;
+  color: #fafafa;
+  width: min(510px, 94vw);
+  max-height: 92dvh;
+  overflow: auto;
+  padding: 24px;
+}
+#oeb dialog::backdrop {
+  background: #000b;
+}
+#oeb dialog label {
+  display: grid;
+  gap: 5px;
+  margin: 12px 0 0;
+  font-weight: 550;
+  min-width: 0;
+}
+#oeb dialog :is(input, select) {
+  width: 100%;
+  min-width: 0;
+}
+#oeb dialog p {
+  margin: 7px 0;
+  color: #bbbcc6;
+}
+#oeb dialog .oe-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#oeb dialog input[type="checkbox"] {
+  min-height: 20px;
+  width: 20px;
+  accent-color: #fbbf24;
+}
+#oeb dialog .oe-toolbar {
+  margin-top: 16px;
+  justify-content: flex-end;
+}
+#oeb [role="alert"] {
+  font-size: 14px;
+  color: #ffaeaa;
+  margin-top: 12px;
+}
+.oe-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 1250px) {
+  .oe-insights {
+    grid-template-columns: 1fr 1fr;
+  }
+  .oe-cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  #oeb article {
+    padding: 15px;
+  }
+}
+@media (max-width: 690px) {
+  .oe-cards {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .oe-insights {
+    grid-template-columns: 1fr;
+  }
+  .oe-cards article:last-child {
+    grid-column: 1/-1;
+  }
+  #oeb .oe-cards article {
+    padding: 13px;
+  }
+  .oe-cards strong {
+    font-size: 28px;
+  }
+  #oeb dialog {
+    padding: 15px;
+  }
+  .oe-pair {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  #oe-list nav {
+    gap: 0 12px;
+  }
+  #oeb header .oe-toolbar {
+    gap: 7px;
+  }
+  #oeb header input {
+    width: 100%;
+  }
+}
