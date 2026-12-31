@@ -168,3 +168,20 @@ sign-in and permissions continue to apply. No backend migration is needed.
 Pilot is a staff-only outreach tracker with editable priorities, team assignments, outreach status and notes. Account creation is matched automatically to current Auth emails; invitations, unverified signups and ambiguous matches remain explicit. Sort/filter by priority, assignee, status or provider, and open the audit history from contact details. It loads through the protected admin endpoint on navigation; contact data stays in private backend storage and is cleared on sign-out. Run `npm run test:pilot:browser` for mobile and desktop coverage.
 
 Pilot's **Draft email** action opens Gmail with the contact, subject and a short personalized message. The detail view also offers the default email app. Review the sending mailbox in Gmail, especially when managing a delegated inbox; the portal does not choose or authenticate a sender. Existing accounts receive adoption copy. On-hold, not-interested and invalid-address contacts cannot use the draft action until their status/address is reviewed. No email is sent and no tracking state changes when a draft opens; record Contacted after sending. Private contact notes and site-source URLs are excluded from the message.
+
+## OEB pilot evidence
+
+Use the staff portal at /admin/?environment=development#oeb after deploying the
+matching backend. The outreach list stays in Pilot. The OEB register starts
+empty. Record an approved asset with its stable asset and location codes, or an
+enrolled person with a restricted evidence reference. Reuse a learner code
+when linking an account after training. Keep names and personal details out
+of reference codes. Deactivate a record to remove it from the current cohort.
+This has no effect on site access or dispatch.
+
+The month picker changes observations, service requests and engagement. The
+cohort remains the current snapshot, so archive each period's CSV as of review.
+The 7-day live threshold is an operational indicator. Confirm reporting rules
+and asset eligibility with the project lead before using a result for OEB.
+CSV contains codes and aggregate data only. It is still for internal review.
+Run npm test and npm run test:oeb:browser with a matching local browser.

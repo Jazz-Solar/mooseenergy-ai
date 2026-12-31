@@ -71,6 +71,7 @@
   <link rel="stylesheet" href="./admin.css?v=20261216-1" />
   <link rel="stylesheet" href="./alert-monitoring.css?v=20261105-1" />
   <link rel="stylesheet" href="./health-models.css?v=20261216-1" />
+  <link rel="stylesheet" href="./oeb.css?v=20261231-1" />
   <link rel="stylesheet" href="./pilot.css?v=20261105-outreach-1" />
 </head>
 <body class="admin-app">
@@ -112,6 +113,7 @@
       <div id="overview-content"></div>
 
       </section>
+      <section id="oeb" data-admin-section="oeb" class="admin-page" hidden></section>
       <section id="pilot" data-admin-section="pilot" class="admin-page" hidden></section>
       <section id="people-users" data-admin-section="users" class="admin-page" hidden>
       <h2>Users</h2>
@@ -144,7 +146,8 @@
     import { mountAlertMonitoring } from './alert-monitoring.js?v=20261105-1';
     import { mountSiteAttributes } from './site-attributes.js?v=20261204-1';
     import { mountDigitalTwin } from './digital-twin.js?v=20261216-1';
-    import { mountAdminShell } from './admin-shell.js?v=20261204-1';
+    import { mountAdminShell } from './admin-shell.js?v=20261231-1';
+    import { mountOeb } from './oeb.js?v=20261231-1';
     import { mountPilot } from './pilot.js?v=20261105-outreach-1';
     import { mountOverview } from './overview.js?v=20261124-sites-1';
     import { mountPeople } from './people.js?v=20261124-1';
@@ -158,9 +161,9 @@
       storageKey: environment.storageKey, detectSessionInUrl: false,
     }});
     const boundary = createSessionBoundary();
-    let workspace = null, rates = null, twin = null, health = null, alerts = null, overview = null, people = null, pilot = null, feedbackRefresh = null;
+    let workspace = null, rates = null, twin = null, health = null, alerts = null, overview = null, people = null, oeb = null, pilot = null, feedbackRefresh = null;
     const shell = mountAdminShell(page => {
-      if (twin?.canLeave?.() === false || workspace?.canLeave?.() === false || rates?.canLeave?.() === false || health?.canLeave?.() === false || pilot?.canLeave?.() === false) return false;
+      if (oeb?.canLeave?.() === false || twin?.canLeave?.() === false || workspace?.canLeave?.() === false || rates?.canLeave?.() === false || health?.canLeave?.() === false || pilot?.canLeave?.() === false) return false;
       const access = ['reviews','mappings','assignments','history'].includes(page);
       if (access) {
         if (typeof workspace?.selectView === 'function') workspace.selectView(page);
@@ -169,6 +172,7 @@
       document.querySelectorAll('[data-admin-section]').forEach(section => section.hidden = section.dataset.adminSection !== (access ? 'access' : page));
       if (page === 'health') health?.show();
       if (page === 'twin') twin?.show();
+      if (page === 'oeb') void oeb?.show();
       if (page === 'pilot') void pilot?.show();
       if (page === 'alerts') void alerts?.refresh();
       if (page === 'feedback') void feedbackRefresh?.refresh();
@@ -198,6 +202,7 @@
       twin?.destroy(); twin = null; rates?.destroy(); rates = null; health?.destroy(); health = null; alerts?.destroy(); alerts = null; shell.reset();
       $('site-rates').replaceChildren(); $('site-health').replaceChildren();
       $('site-access').replaceChildren();
+      oeb?.destroy(); oeb = null;
       pilot?.destroy(); pilot = null;
       overview?.destroy(); overview = null; $('drawer').replaceChildren();
       people?.destroy(); people = null;
@@ -255,6 +260,7 @@
       $('login').style.display = 'none';
       $('dash').style.display = 'block';
       $('signout').style.display = 'block';
+      oeb?.destroy(); oeb = mountOeb($('oeb'), callFn, environment.name);
       pilot?.destroy(); pilot = mountPilot($('pilot'), callFn);
       shell.enable();
       $('subtitle').textContent = session.user.email;
