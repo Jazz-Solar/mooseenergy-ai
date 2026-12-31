@@ -4,6 +4,7 @@ const pages = [
   ['people','People & access','M16 21v-3a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v3 M13 3a4 4 0 0 1 0 8 M22 21v-3a4 4 0 0 0-3-4 M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8'],
   ['pilot','Pilot','M4 21V3 M4 4h14l-3 4 3 4H4'],
   ['oeb','OEB pilot','M5 20V10h3v10z M11 20V4h3v16z M17 20v-7h3v7z'],
+  ['market','Marketplace','M3 9h18l-2-5H5L3 9z M5 9v11h14V9 M9 20v-6h6v6 M3 9q3 6 6 0 3 6 6 0 3 6 6 0'],
   ['feedback','Feedback','M3 4h18v13H8l-5 4z M7 8h10 M7 12h7'],
 ];
 export const groups = {

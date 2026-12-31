@@ -1,0 +1,243 @@
+#market {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #f4f4f5;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#market :is(h2, h3, button, small, p, label) {
+  letter-spacing: normal;
+  margin: 0;
+  text-transform: none;
+}
+#market h2 {
+  font-size: 21px;
+  letter-spacing: -0.4px;
+  font-weight: 650;
+}
+#market h3 {
+  font-size: 15px;
+}
+#market small,
+#market label,
+#market p,
+#market .mk-line > span {
+  font-size: 13px;
+  color: #b9b9c2;
+  font-weight: 400;
+}
+#market small {
+  display: block;
+}
+#market header,
+#market .mk-line,
+#market li,
+#market .mk-tools,
+#market nav,
+#market .mk-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+#market header,
+#market .mk-line,
+#market li {
+  justify-content: space-between;
+}
+#market button {
+  border: 1px solid #3f3f46;
+  background: #1c1c20;
+  cursor: pointer;
+  color: #e4e4e7;
+  border-radius: 9px;
+  font-size: 13px;
+  min-height: 42px;
+  padding: 9px 14px;
+  width: auto;
+}
+#market button:hover {
+  background: #303035;
+}
+#market button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#market button.mk-primary {
+  color: #171717;
+  background: #fbbf24;
+  font-weight: 650;
+}
+#market article,
+#market dialog {
+  border: 1px solid #303035;
+  border-radius: 15px;
+  background: #151517;
+  padding: 18px;
+  min-width: 0;
+  color: inherit;
+}
+#market .mk-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0 14px;
+}
+#market .mk-stats strong {
+  font-size: 27px;
+  display: block;
+  letter-spacing: -0.45px;
+  margin: 4px 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#market .mk-pill {
+  display: inline-block;
+  font-size: 12px;
+  color: #f7cf82;
+  border: 1px solid #624721;
+  background: #322719;
+  border-radius: 7px;
+  padding: 3px 8px;
+  white-space: normal;
+}
+#market .mk-good {
+  color: #86efac;
+  border-color: #1f523a;
+  background: #112d22;
+}
+#market nav {
+  border-bottom: 1px solid #303035;
+  margin: 22px 0 16px;
+  gap: 4px;
+}
+#market nav button {
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: #adadb8;
+  font-weight: 550;
+  padding: 9px 12px;
+}
+#market nav button[aria-pressed="true"] {
+  border-color: #fbbf24;
+  color: #fbbf24;
+}
+#market .mk-register p {
+  margin: 8px 0 16px;
+  max-width: 85ch;
+}
+#market li {
+  padding: 15px 0;
+  border-top: 1px solid #303035;
+  list-style: none;
+}
+#market li:last-child {
+  padding-bottom: 0;
+}
+#market .mk-tags {
+  gap: 6px;
+  justify-content: flex-end;
+  max-width: 66%;
+}
+#market input[type="checkbox"] {
+  appearance: auto;
+  accent-color: #e9ac36;
+  width: auto;
+  vertical-align: middle;
+}
+#market :is(.mk-case, .mk-empty) {
+  margin: 14px 0;
+}
+#market .mk-case,
+#market form {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+#market .mk-case > :is(.mk-line, details, p) {
+  width: 100%;
+}
+#market .mk-report {
+  border-left: 2px solid #80642e;
+  color: #ededee;
+  padding: 6px 12px;
+  white-space: pre-wrap;
+}
+#market summary {
+  cursor: pointer;
+  color: #f7cf82;
+  font-size: 13px;
+}
+#market dialog {
+  margin: auto;
+  max-height: 90dvh;
+  width: min(440px, 94vw);
+  padding: 22px;
+}
+#market dialog::backdrop {
+  background: rgba(0, 0, 0, 0.78);
+}
+#market textarea {
+  background: #0c0c0e;
+  border: 1px solid #44444c;
+  border-radius: 8px;
+  color: #fafafa;
+  font: inherit;
+  font-size: 16px;
+  width: 100%;
+  display: block;
+  padding: 10px;
+  margin-top: 6px;
+  resize: vertical;
+}
+#market [role="status"]:not(:empty),
+#market [role="alert"] {
+  margin: 12px 0;
+  color: #f7cf82;
+}
+@media (max-width: 1050px) {
+  #market .mk-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  #market .mk-stats {
+    gap: 8px;
+  }
+  #market article {
+    padding: 13px;
+  }
+  #market .mk-tags {
+    justify-content: flex-start;
+    max-width: 100%;
+  }
+  #market nav button {
+    padding: 8px 5px;
+    font-size: 12px;
+  }
+  #market .mk-stats strong {
+    font-size: 22px;
+  }
+  #market small {
+    font-size: 12px;
+  }
+  #market .mk-line {
+    gap: 8px;
+  }
+  #market nav {
+    margin-top: 14px;
+  }
+}
+
+#market .mk-configuration {
+  margin-top: 10px;
+}
+#market .mk-alerts {
+  margin-top: 16px;
+  border-color: #725829;
+}
+#market .mk-alerts p {
+  margin: 8px 0 14px;
+}
