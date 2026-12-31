@@ -15,6 +15,7 @@
     "test:review-hints": "node tests/review-hints.browser.mjs",
     "test:pilot:browser": "node tests/pilot.browser.mjs",
     "test:people:browser": "node tests/people.browser.mjs",
+    "test:market:browser": "node tests/market.browser.mjs",
     "test:oeb:browser": "node tests/oeb.browser.mjs"
   },
   "devDependencies": {
