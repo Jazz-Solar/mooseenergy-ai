@@ -111,6 +111,7 @@ try {
             practice: 2,
             incidentTests: 0,
             testDestinations: 1,
+            alerts: [{ job: "12345678", kind: "charge.refunded", at }],
             at,
           },
         };
@@ -145,6 +146,8 @@ try {
       await page.locator('[data-admin-page="market"]').click();
       const main = page.locator("#market");
       await main.getByText("Workshop North").waitFor();
+      await main.getByText(/Stripe test setup incomplete/).waitFor();
+      await main.getByText(/charge.refunded/).waitFor();
       const fits = async () =>
         assert(
           await page.evaluate(

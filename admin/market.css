@@ -230,3 +230,14 @@
     margin-top: 14px;
   }
 }
+
+#market .mk-configuration {
+  margin-top: 10px;
+}
+#market .mk-alerts {
+  margin-top: 16px;
+  border-color: #725829;
+}
+#market .mk-alerts p {
+  margin: 8px 0 14px;
+}

@@ -52,7 +52,14 @@ function stats(r) {
     ["Payments to review", r.attention, "Flagged or pending over 20 min"],
   ];
   return `<div class="mk-stats">${tiles.map(([label, value, detail]) => `<article><small>${e(label)}</small><strong>${e(String(value))}</strong><small>${e(detail)}</small></article>`).join("")}</div>
-   <div class="mk-line"><span>${pill(r.simulation ? "Simulator enabled" : "Simulator off")} ${r.practice} practice · ${r.incidentTests} incident tests · ${r.testDestinations} Stripe test destinations</span><span>No live payments or dispatch</span></div>`;
+   <div class="mk-line"><span>${pill(r.simulation ? "Simulator enabled" : "Simulator off")} ${r.practice} practice · ${r.incidentTests} incident tests · ${r.testDestinations} Stripe test destinations</span><span>No live payments or dispatch</span></div>
+    <p class="mk-configuration">${r.testCredentialsPresent ? "Stripe test credentials present. Verify event delivery before funding." : "Stripe test setup incomplete. Test funding is disabled."}</p>
+    ${
+      r.alerts?.length
+        ? `<article class="mk-alerts"><h3>Payment holds</h3><p>Check the provider record before taking any further action. Staff decisions cannot override a payment hold.</p>
+    <ul>${r.alerts.map((a) => `<li><strong>#${e(a.job)} · ${e(a.kind)}</strong><small>${e(when(a.at))} ET</small></li>`).join("")}</ul></article>`
+        : ""
+    }`;
 }
 function caseCard(c) {
   const canDecide = c.status === "reviewing" && c.mine,
